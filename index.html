@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人机验证</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .header {
+            background: linear-gradient(90deg, #2575fc 0%, #6a11cb 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .instructions {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            text-align: left;
+            border-left: 4px solid #2575fc;
+        }
+        
+        .instructions h3 {
+            color: #2575fc;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+            color: #555;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .verification-area {
+            position: relative;
+            height: 200px;
+            background: #f0f4ff;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 25px 0;
+            overflow: hidden;
+            border: 2px dashed #6a11cb;
+        }
+        
+        #robot-btn {
+            background: linear-gradient(90deg, #ff416c, #ff4b2b);
+            color: white;
+            border: none;
+            padding: 18px 35px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 75, 43, 0.4);
+            transition: all 0.2s ease;
+            position: fixed;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #robot-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(255, 75, 43, 0.6);
+        }
+        
+        .timer {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2575fc;
+            margin: 15px 0;
+        }
+        
+        .result {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 15px;
+            z-index: 20;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .success .icon {
+            color: #4CAF50;
+            font-size: 70px;
+            margin-bottom: 20px;
+            animation: scaleUp 0.5s ease;
+        }
+        
+        .failure .icon {
+            color: #f44336;
+            font-size: 70px;
+            margin-bottom: 20px;
+            animation: shake 0.5s ease;
+        }
+        
+        .result h2 {
+            margin-bottom: 15px;
+            font-size: 32px;
+            color: #333;
+        }
+        
+        .result p {
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        
+        .countdown {
+            font-weight: bold;
+            font-size: 20px;
+            color: #2196F3;
+        }
+        
+        .footer {
+            margin-top: 25px;
+            color: #777;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .security-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .dots {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .dot:nth-child(2) {
+            animation-delay: 0.5s;
+            background: #ff9800;
+        }
+        
+        .dot:nth-child(3) {
+            animation-delay: 1s;
+            background: #f44336;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+        
+        @keyframes scaleUp {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .moving-line {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #2575fc, transparent);
+            animation: moveLine 3s linear infinite;
+        }
+        
+        @keyframes moveLine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        /* 边界指示器 */
+        .boundary {
+            position: fixed;
+            border: 2px dashed rgba(255, 255, 255, 0.5);
+            pointer-events: none;
+            z-index: 5;
+        }
+        
+        #top-boundary { top: 0; left: 0; right: 0; height: 5px; }
+        #right-boundary { top: 0; right: 0; bottom: 0; width: 5px; }
+        #bottom-boundary { bottom: 0; left: 0; right: 0; height: 5px; }
+        #left-boundary { top: 0; left: 0; bottom: 0; width: 5px; }
+        
+        /* 反弹动画效果 */
+        .bounce {
+            animation: bounce 0.3s ease;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(0.9); }
+        }
+        
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            #robot-btn {
+                padding: 15px 25px;
+                font-size: 18px;
+            }
+            
+            .result h2 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 边界指示器 -->
+    <div class="boundary" id="top-boundary"></div>
+    <div class="boundary" id="right-boundary"></div>
+    <div class="boundary" id="bottom-boundary"></div>
+    <div class="boundary" id="left-boundary"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-robot"></i> 人机验证</h1>
+        </div>
+        
+        <div class="content">
+            
+            <div class="timer">剩余时间: <span id="time">20</span> 秒</div>
+            
+            <div class="verification-area">
+                <div class="moving-line" style="width: 80%; top: 30%;"></div>
+                <div class="moving-line" style="width: 60%; top: 70%; animation-delay: 1s;"></div>
+                
+                <div class="result success">
+                    <div class="icon"><i class="fas fa-check-circle"></i></div>
+                    <h2>验证成功！</h2>
+                    <p>您已成功通过验证</p>
+                    <div class="countdown">5秒后自动跳转...</div>
+                </div>
+                
+                <div class="result failure">
+                    <div class="icon"><i class="fas fa-times-circle"></i></div>
+                    <h2>验证失败！</h2>
+                    <p>请重试</p>
+                    <div class="countdown">5秒后刷新页面...</div>
+                </div>
+            </div>
+            
+            <div class="footer">
+                <div class="security-indicator">
+                    <span>安全验证</span>
+                    <div class="dots">
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                    </div>
+                </div>
+                <div>制作：文宇香香</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 按钮现在可以在全屏范围内移动并反弹 -->
+    <button id="robot-btn"><i class="fas fa-robot"></i> 我是机器人</button>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const robotBtn = document.getElementById('robot-btn');
+            const successResult = document.querySelector('.result.success');
+            const failureResult = document.querySelector('.result.failure');
+            const successCountdown = successResult.querySelector('.countdown');
+            const failureCountdown = failureResult.querySelector('.countdown');
+            const timeDisplay = document.getElementById('time');
+            
+            let countdownTimer;
+            let escapeTimer;
+            let timeLeft = 20;
+            let isMoving = false;
+            let moveCount = 0;
+            let currentDirection = null;
+            
+            // 初始位置 - 放在验证区域内
+            const verificationRect = document.querySelector('.verification-area').getBoundingClientRect();
+            const initialX = verificationRect.left + verificationRect.width/2 - robotBtn.offsetWidth/2;
+            const initialY = verificationRect.top + verificationRect.height/2 - robotBtn.offsetHeight/2;
+            
+            robotBtn.style.left = initialX + 'px';
+            robotBtn.style.top = initialY + 'px';
+            
+            // 启动20秒计时
+            startEscapeTimer();
+            
+            // 更新剩余时间显示
+            const timeInterval = setInterval(() => {
+                timeLeft--;
+                timeDisplay.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timeInterval);
+                }
+            }, 1000);
+            
+            // 鼠标移动事件 - 按钮逃离
+            document.addEventListener('mousemove', function(e) {
+                if (isMoving) return;
+                
+                const mouseX = e.clientX;
+                const mouseY = e.clientY;
+                
+                const btnRect = robotBtn.getBoundingClientRect();
+                const btnCenterX = btnRect.left + btnRect.width / 2;
+                const btnCenterY = btnRect.top + btnRect.height / 2;
+                
+                const distance = Math.sqrt(
+                    Math.pow(mouseX - btnCenterX, 2) + 
+                    Math.pow(mouseY - btnCenterY, 2)
+                );
+                
+                // 如果鼠标靠近按钮
+                if (distance < 200) {
+                    moveCount++;
+                    // 随着尝试次数增加，移动速度更快
+                    const speedFactor = Math.min(2.2, 1 + moveCount * 0.15);
+                    moveButtonAway(mouseX, mouseY, btnCenterX, btnCenterY, speedFactor);
+                }
+            });
+            
+            // 按钮点击事件
+            robotBtn.addEventListener('click', function() {
+                clearTimeout(escapeTimer);
+                clearInterval(timeInterval);
+                showResult(failureResult, failureCountdown, true);
+            });
+            
+            // 移动按钮函数 - 边缘反弹
+            function moveButtonAway(mouseX, mouseY, btnCenterX, btnCenterY, speedFactor) {
+                isMoving = true;
+                
+                // 计算移动方向（远离鼠标）
+                let angle = Math.atan2(btnCenterY - mouseY, btnCenterX - mouseX);
+                
+                // 检查是否接近边缘，如果是则改变方向
+                const btnRect = robotBtn.getBoundingClientRect();
+                const margin = 50;
+                
+                // 检查是否接近边缘
+                const nearLeftEdge = btnRect.left < margin;
+                const nearRightEdge = btnRect.right > window.innerWidth - margin;
+                const nearTopEdge = btnRect.top < margin;
+                const nearBottomEdge = btnRect.bottom > window.innerHeight - margin;
+                
+                // 如果接近边缘，反弹
+                if (nearLeftEdge || nearRightEdge || nearTopEdge || nearBottomEdge) {
+                    // 水平反弹
+                    if (nearLeftEdge || nearRightEdge) {
+                        angle = Math.PI - angle;
+                    }
+                    // 垂直反弹
+                    if (nearTopEdge || nearBottomEdge) {
+                        angle = -angle;
+                    }
+                    
+                    // 添加反弹动画效果
+                    robotBtn.classList.add('bounce');
+                    setTimeout(() => {
+                        robotBtn.classList.remove('bounce');
+                    }, 300);
+                }
+                
+                // 增加移动距离和速度
+                const distance = 180 + Math.random() * 120;
+                
+                // 计算新位置
+                let newX = btnCenterX + Math.cos(angle) * distance * speedFactor - robotBtn.offsetWidth/2;
+                let newY = btnCenterY + Math.sin(angle) * distance * speedFactor - robotBtn.offsetHeight/2;
+                
+                // 确保按钮不会移出屏幕
+                newX = Math.max(5, Math.min(window.innerWidth - robotBtn.offsetWidth - 5, newX));
+                newY = Math.max(5, Math.min(window.innerHeight - robotBtn.offsetHeight - 5, newY));
+                
+                // 应用新位置
+                robotBtn.style.left = newX + 'px';
+                robotBtn.style.top = newY + 'px';
+                
+                // 减少延迟，使移动更频繁
+                setTimeout(() => {
+                    isMoving = false;
+                }, 180);
+            }
+            
+            // 启动20秒计时器
+            function startEscapeTimer() {
+                escapeTimer = setTimeout(() => {
+                    clearInterval(timeInterval);
+                    showResult(successResult, successCountdown, false);
+                }, 20000);
+            }
+            
+            // 获取URL参数
+            function getUrlParameter() {
+                const hash = window.location.hash;
+                if (hash.includes('#url=')) {
+                    return decodeURIComponent(hash.split('#url=')[1]);
+                }
+                return null;
+            }
+            
+            // 显示结果
+            function showResult(resultElement, countdownElement, isFailure) {
+                // 移除按钮的事件监听器
+                robotBtn.style.display = 'none';
+                
+                // 显示结果
+                resultElement.style.display = 'flex';
+                
+                let seconds = 5;
+                
+                // 检查是否有目标URL
+                const targetUrl = getUrlParameter();
+                countdownElement.textContent = isFailure ? 
+                    `${seconds}秒后刷新页面...` : 
+                    `${seconds}秒后自动跳转...`;
+                
+                // 启动倒计时
+                countdownTimer = setInterval(() => {
+                    seconds--;
+                    
+                    countdownElement.textContent = isFailure ? 
+                        `${seconds}秒后刷新页面...` : 
+                        `${seconds}秒后自动跳转...`;
+                    
+                    if (seconds <= 0) {
+                        clearInterval(countdownTimer);
+                        if (isFailure) {
+                            window.location.reload();
+                        } else {
+                            // 如果有目标URL，则跳转到该URL，否则跳转到首页
+                            if (targetUrl) {
+                                window.location.href = targetUrl;
+                            } else {
+                                window.location.href = '#';
+                            }
+                        }
+                    }
+                }, 1000);
+            }
+            
+            // 窗口大小改变时重新定位按钮
+            window.addEventListener('resize', function() {
+                const btnRect = robotBtn.getBoundingClientRect();
+                
+                // 如果按钮在窗口外，重新定位到可见区域
+                if (btnRect.right > window.innerWidth || btnRect.bottom > window.innerHeight) {
+                    const newX = Math.max(5, Math.min(window.innerWidth - robotBtn.offsetWidth - 5, btnRect.left));
+                    const newY = Math.max(5, Math.min(window.innerHeight - robotBtn.offsetHeight - 5, btnRect.top));
+                    
+                    robotBtn.style.left = newX + 'px';
+                    robotBtn.style.top = newY + 'px';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
